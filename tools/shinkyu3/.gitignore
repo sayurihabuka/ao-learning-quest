@@ -1,0 +1,12 @@
+# このフォルダには、スクリプトだけを置く。
+# 元データ・教材の書き起こし・調査結果（教材由来の内容を含む）は公開リポジトリに入れない。
+*.csv
+*.tsv
+*.json
+!recheck_config.example.json
+*.png
+*.pdf
+out/
+# swiftc でコンパイルした実行ファイル（各自の環境で作り直す）
+pdfrender
+pdftext

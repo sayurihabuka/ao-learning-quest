@@ -1,0 +1,10 @@
+{
+ "_説明": "recheck.py の設定の見本。実際の設定ファイルは、照合データと同じ非公開の場所に置く（README参照）",
+ "review_nos_without_tsv": [27, 28],
+ "challenge_nos": ["29-37"],
+ "accepted_diffs": {
+  "kanji_fullwidth_digits": true,
+  "goku_meaning_wording_label": "D-23",
+  "goku_reading_notation_words": []
+ }
+}
