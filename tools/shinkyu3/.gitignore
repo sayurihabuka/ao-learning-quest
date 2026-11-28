@@ -4,6 +4,11 @@
 *.tsv
 *.json
 !recheck_config.example.json
+!goku_config.example.json
+# 作問データ・検証結果・比較資料・匿名化対応表・学年別漢字配当表のデータも入れない
+*.md
+!README.md
+__pycache__/
 *.png
 *.pdf
 out/
