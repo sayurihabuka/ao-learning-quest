@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>語句｜小3進級クエスト</title>
+  <link rel="icon" href="../../vocab1300/favicon.png" type="image/png">
+  <link rel="stylesheet" href="../../vocab1300/style.css">
+  <style>
+    #sync-status { text-align: center; font-size: .875rem; padding: .5rem; }
+    .course-back { align-self: start; color: var(--color-primary-dark); margin-bottom: 1rem; }
+    .screen-home .home-title { font-size: clamp(1.25rem, 6vw, 2rem); justify-content: center; }
+    .question-text--usage {
+      background: #fff3d6;
+      border-left-color: #ffb100;
+    }
+    .result-explanation p + p { margin-top: .75rem; }
+    .answer-list { width: 100%; margin: 1rem 0; text-align: left; }
+    .answer-list summary { cursor: pointer; color: var(--color-primary-dark); font-weight: bold; }
+    .answer-list ol { padding-left: 1.5rem; margin-top: .75rem; }
+  </style>
+  <script defer src="questions.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <p id="sync-status" role="status" hidden></p>
+  <main id="app"><div class="loading">読み込み中…</div></main>
+</body>
+</html>

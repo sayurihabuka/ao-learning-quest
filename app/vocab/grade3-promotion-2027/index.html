@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小3進級クエスト｜青のまなびクエスト</title>
+  <link rel="icon" href="../vocab1300/favicon.png" type="image/png">
+  <style>
+    :root {
+      --color-primary: #1565c0;
+      --color-primary-dark: #0d47a1;
+      --color-primary-light: #e3f2fd;
+      --color-kanji: #34b6d3;
+      --color-goku: #ffb100;
+      --color-bg: #f0f4f8;
+      --color-text: #1a1a2e;
+      --color-text-secondary: #546e7a;
+      --shadow: 0 2px 12px rgb(0 0 0 / 10%);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); }
+
+    main {
+      width: 100%;
+      max-width: 30rem;
+      margin-inline: auto;
+      padding: 1rem 1.125rem 2rem;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: .75rem;
+      border-radius: .75rem;
+      background: var(--color-primary-light);
+      color: var(--color-primary-dark);
+      font-size: .875rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .back:hover { text-decoration: underline; }
+
+    .page-header { margin: 1.3rem 0 1.65rem; }
+
+    .page-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(.25rem, 2vw, .625rem);
+      margin: 0;
+      color: var(--color-primary);
+      font-size: clamp(1.3rem, 5.25vw, 1.8rem);
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .title-slime { flex: none; width: clamp(1.625rem, 8vw, 2.25rem); height: auto; }
+
+    .subject {
+      padding: 1rem;
+      border-radius: 1.125rem;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .subject + .subject { margin-top: .875rem; }
+
+    .subject-title {
+      margin: 0 0 .75rem;
+      padding: .4rem .65rem;
+      border-radius: .625rem;
+      background: var(--color-primary-light);
+      color: var(--color-primary-dark);
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    .course {
+      padding: .9rem 1rem;
+      border-radius: 1rem;
+      background: var(--color-kanji);
+      color: #fff;
+      text-align: center;
+    }
+
+    .course + .course { margin-top: .625rem; }
+    .course--goku { display: block; background: var(--color-goku); text-decoration: none; }
+    .course--goku:focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: 3px; }
+    .course h3, .course p { margin: 0; }
+    .course h3 { font-size: 1.125rem; line-height: 1.5; }
+    .course p { margin-top: .2rem; font-size: .875rem; line-height: 1.5; }
+    .note { margin: 1rem 0 0; text-align: center; color: var(--color-text-secondary); font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="クエストの移動">
+      <a class="back" href="../index.html">語彙クエストにもどる</a>
+    </nav>
+
+    <header class="page-header">
+      <h1 class="page-title">
+        <img class="title-slime" src="../vocab1300/images/slime.png" alt="">
+        <span>小3進級クエスト</span>
+        <img class="title-slime" src="../vocab1300/images/slime-orange.png" alt="">
+      </h1>
+    </header>
+
+    <section class="subject" aria-labelledby="kanji-title">
+      <h2 class="subject-title" id="kanji-title">漢字</h2>
+      <article class="course">
+        <h3>通常漢字</h3>
+        <p>192問</p>
+      </article>
+      <article class="course">
+        <h3>チャレンジ漢字</h3>
+        <p>4〜6年生・72問</p>
+      </article>
+    </section>
+
+    <section class="subject" aria-labelledby="goku-title">
+      <h2 class="subject-title" id="goku-title">語句</h2>
+      <a class="course course--goku" href="goku/index.html">
+        <h3>語句</h3>
+        <p>222問</p>
+      </a>
+    </section>
+
+    <p class="note">漢字の学習画面は準備中です。</p>
+  </main>
+</body>
+</html>
