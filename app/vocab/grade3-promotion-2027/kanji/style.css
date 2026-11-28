@@ -1,0 +1,87 @@
+#kanji-sync-status {
+  padding: .35rem 1rem;
+  text-align: center;
+  color: var(--color-primary-dark);
+  font-size: .875rem;
+}
+.kanji-screen { max-width: 42rem; padding: 1rem 1rem 3rem; }
+.kanji-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; }
+.kanji-header { margin: 1.2rem 0; text-align: center; }
+.kanji-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  color: var(--color-primary);
+  font-size: clamp(1.45rem, 6vw, 2rem);
+}
+.kanji-heading img { width: 2rem; height: auto; }
+.kanji-subtitle, .kanji-back { color: var(--color-primary-dark); font-size: 1rem; }
+.kanji-card, .kanji-row {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.kanji-card { padding: 1rem; margin-bottom: 1rem; }
+.kanji-summary { text-align: center; }
+.kanji-title { margin-bottom: .4rem; font-size: 1.3rem; }
+.kanji-list { display: grid; gap: .75rem; list-style: none; margin: 1rem 0; }
+.kanji-row { padding: .85rem 1rem; border-left: 6px solid #34b6d3; }
+.kanji-row[data-color-group="1"] { border-left-color: #ffb100; }
+.kanji-row[data-color-group="2"] { border-left-color: #269b6b; }
+.kanji-row[data-color-group="3"] { border-left-color: #d33d49; }
+.kanji-row[data-color-group="4"] { border-left-color: #1565c0; }
+.kanji-row[data-color-group="5"] { border-left-color: #ee7627; }
+.kanji-row[data-color-group="6"] { border-left-color: #6a1b9a; }
+.kanji-row[data-color-group="7"] { border-left-color: #e75492; }
+.kanji-question { display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; align-items: baseline; }
+.kanji-number { color: var(--color-primary-dark); font-size: .9rem; font-weight: bold; }
+.kanji-sentence { font-size: clamp(1.05rem, 4.4vw, 1.3rem); line-height: 1.7; overflow-wrap: anywhere; }
+.kanji-sentence strong { text-decoration: underline; text-underline-offset: .19em; text-decoration-thickness: .085em; }
+.kanji-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.kanji-control {
+  min-height: 44px;
+  padding: .3rem .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: .7rem;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: .95rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.kanji-actions--unsure { justify-content: flex-end; }
+.kanji-control[data-action="unsure"] {
+  padding-inline: .625rem;
+  font-size: .85rem;
+  background: var(--color-triangle-bg);
+  color: var(--color-triangle);
+  border: 2px solid var(--color-triangle);
+}
+.kanji-control[data-action="unsure"][aria-pressed="true"] {
+  background: var(--color-triangle);
+  color: #fff;
+}
+.kanji-control[aria-pressed="true"][data-mark="circle"] { background: var(--color-correct); color: #fff; }
+.kanji-control[aria-pressed="true"][data-mark="cross"] { background: var(--color-wrong); color: #fff; }
+.kanji-control:focus-visible, .kanji-back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.kanji-count, .kanji-note { color: var(--color-text-secondary); font-size: .95rem; }
+.kanji-note { margin: .5rem 0; }
+.kanji-screen .btn-start { max-width: none; }
+.kanji-secondary {
+  min-height: 48px;
+  margin-top: .75rem;
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 1rem;
+}
+.kanji-secondary:hover { background: #cde7fa; }
+.kanji-screen .btn:disabled { opacity: .55; cursor: not-allowed; }
+.kanji-result { margin: .4rem 0 0 2.5rem; font-size: .95rem; font-weight: bold; }
+.kanji-result--circle { color: var(--color-correct); }
+.kanji-result--triangle { color: #9c4300; }
+.kanji-result--cross { color: var(--color-wrong); }
+.kanji-details summary { cursor: pointer; color: var(--color-primary-dark); font-weight: bold; }
+.kanji-progress { display: block; width: 100%; margin: .5rem 0; accent-color: var(--color-primary); }

@@ -88,12 +88,12 @@
     }
 
     .course + .course { margin-top: .625rem; }
-    .course--goku { display: block; background: var(--color-goku); text-decoration: none; }
-    .course--goku:focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: 3px; }
+    a.course { display: block; text-decoration: none; }
+    .course--goku { background: var(--color-goku); }
+    a.course:focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: 3px; }
     .course h3, .course p { margin: 0; }
     .course h3 { font-size: 1.125rem; line-height: 1.5; }
     .course p { margin-top: .2rem; font-size: .875rem; line-height: 1.5; }
-    .note { margin: 1rem 0 0; text-align: center; color: var(--color-text-secondary); font-size: .875rem; }
   </style>
 </head>
 <body>
@@ -112,14 +112,14 @@
 
     <section class="subject" aria-labelledby="kanji-title">
       <h2 class="subject-title" id="kanji-title">漢字</h2>
-      <article class="course">
+      <a class="course" href="kanji/basic/index.html">
         <h3>通常漢字</h3>
         <p>192問</p>
-      </article>
-      <article class="course">
+      </a>
+      <a class="course" href="kanji/challenge/index.html">
         <h3>チャレンジ漢字</h3>
         <p>4〜6年生・72問</p>
-      </article>
+      </a>
     </section>
 
     <section class="subject" aria-labelledby="goku-title">
@@ -130,7 +130,6 @@
       </a>
     </section>
 
-    <p class="note">漢字の学習画面は準備中です。</p>
   </main>
 </body>
 </html>
