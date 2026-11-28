@@ -28,4 +28,5 @@ v1対象教材：語彙力UP1300
 
 ## 仕様書
 
-詳細は [ao-learning-quest_v1_spec.md](ao-learning-quest_v1_spec.md) を参照。
+- 語彙力UP1300の初期仕様：[ao-learning-quest_v1_spec.md](ao-learning-quest_v1_spec.md)
+- 小3進級クエストの仕様と実装状況：[小3進級クエスト仕様](docs/grade3-promotion-2027/spec.md)
