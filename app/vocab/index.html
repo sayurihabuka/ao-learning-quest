@@ -31,6 +31,23 @@
       align-items: center;
       padding: 60px 20px;
     }
+    .hub-nav {
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 16px;
+    }
+    .hub-back {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 12px;
+      border-radius: 12px;
+      background: #E3F2FD;
+      color: var(--color-primary-dark);
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .hub-back:hover { text-decoration: underline; }
     .hub-title {
       font-size: 26px;
       font-weight: bold;
@@ -64,6 +81,9 @@
 </head>
 <body>
   <div id="hub">
+    <nav class="hub-nav" aria-label="クエストの移動">
+      <a class="hub-back" href="../index.html">青のまなびクエストにもどる</a>
+    </nav>
     <div class="hub-title">
       <img src="vocab1300/images/slime.png" alt="">
       語彙クエスト
