@@ -93,7 +93,7 @@ function markBatch(session) {
     : batch.ids.filter(id => batch.marks[id] === 'cross');
   if (retryIds.length && batch.retry < 2) {
     session.batch = newBatch(retryIds, batch.retry + 1);
-    session.phase = 'writing';
+    session.phase = 'retry-review';
   } else {
     session.phase = 'complete';
   }
@@ -137,6 +137,7 @@ function homeHtml(session) {
     writing: 'つづきから',
     ready: '採点待ちの問題を開く',
     grading: '採点のつづき',
+    'retry-review': '解き直し前の答えを見る',
     complete: '結果をもう一度見る',
   }[session?.phase];
   return `${progressHtml()}
@@ -149,7 +150,7 @@ function homeHtml(session) {
 function rowHtml(session, id, view, rowIndex) {
   const question = questionMap.get(id);
   const number = session.ids.indexOf(id) + 1;
-  const answer = view === 'grading' || view === 'review';
+  const answer = view === 'grading' || view === 'review' || view === 'retry-review';
   const { batch } = session;
   const unsure = Boolean(batch.unsure[id]);
   const marked = batch.marks[id];
@@ -183,6 +184,14 @@ function batchHtml(session) {
   const { batch, phase } = session;
   const reviewing = phase === 'ready' && screen === 'questions';
   const label = batch.retry ? `解き直し ${batch.retry}周目` : '通常問題';
+  if (phase === 'retry-review') {
+    return `<section aria-labelledby="retry-review-title">
+      <h2 class="kanji-title" id="retry-review-title">正しい答えを確認しよう</h2>
+      <p>${label}に出る${batch.ids.length}問の答えだよ。覚えたら、解き直しをはじめよう。</p>
+      <ol class="kanji-list">${batch.ids.map((id, index) => rowHtml(session, id, 'retry-review', index)).join('')}</ol>
+      ${button('start-retry', `${label}をはじめる`)}
+    </section>`;
+  }
   if (phase === 'ready' && !reviewing) {
     return `<section class="kanji-card">
       <h2 class="kanji-title">採点待ち</h2>
@@ -254,6 +263,8 @@ app.addEventListener('click', event => {
     screen = 'session';
   } else if (action === 'resume' && session) {
     screen = 'session';
+  } else if (action === 'start-retry' && session?.phase === 'retry-review') {
+    session.phase = 'writing';
   } else if (action === 'questions' && session?.phase === 'ready') {
     screen = 'questions';
   } else if (action === 'unsure' && (session?.phase === 'writing' || (session?.phase === 'ready' && screen === 'questions'))
