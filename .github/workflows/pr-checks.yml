@@ -1,0 +1,24 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Learning quest checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check kanji JavaScript syntax
+        run: find app/vocab/grade3-promotion-2027/kanji -name '*.js' -type f -print0 | xargs -0 -n 1 node --check
+
+      - name: Run vocabulary data tests
+        run: python3 -IB -m unittest discover -s tools/shinkyu3/tests
