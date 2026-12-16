@@ -6,7 +6,7 @@ const questions = window.grade3KanjiQuestions;
 const questionMap = new Map(questions?.map(question => [question.id, question]));
 const sync = createKanjiSync(app.dataset.course);
 const storageKey = `ao_grade3_2027_kanji_${app.dataset.course}${sync.testId ? `_test_${sync.testId}` : ''}_v1`;
-const dailyLimit = sync.testId ? 5 : 40;
+const questionLimit = sync.testId ? 5 : 40;
 const markLabels = { circle: '○', triangle: '△', cross: '×' };
 let state;
 let screen = 'home';
@@ -23,13 +23,6 @@ function readState() {
 function saveState() {
   localStorage.setItem(storageKey, JSON.stringify(state));
   sync.save(state);
-}
-
-function activeSession() {
-  const session = state.session;
-  if (!session) return null;
-  if (session.phase === 'ready' || session.phase === 'grading') return session;
-  return session.activeOn === studyDate() ? session : null;
 }
 
 function questionPool() {
@@ -54,8 +47,7 @@ function newBatch(ids, retry = 0) {
 }
 
 function startSession() {
-  if (activeSession()) return;
-  const ids = shuffle(questionPool()).slice(0, dailyLimit).map(question => question.id);
+  const ids = shuffle(questionPool()).slice(0, questionLimit).map(question => question.id);
   state.session = {
     activeOn: studyDate(), phase: 'writing', ids, normalMarks: {}, retries: {},
     batch: newBatch(ids), reachedGoal: false,
@@ -68,9 +60,11 @@ function markBatch(session) {
   session.activeOn = studyDate();
 
   if (batch.retry === 0) {
+    session.newlyMasteredCount = 0;
     for (const id of batch.ids) {
       const before = state.progress[id];
       const mark = batch.marks[id] === 'circle' && batch.unsure[id] ? 'triangle' : batch.marks[id];
+      if (mark === 'circle' && !before?.understood) session.newlyMasteredCount++;
       session.normalMarks[id] = mark;
       state.progress[id] = {
         mark,
@@ -142,9 +136,10 @@ function homeHtml(session) {
   }[session?.phase];
   return `${progressHtml()}
     <div class="kanji-card kanji-summary">
-      <p>今日の問題数：<strong>${session?.ids.length ?? Math.min(dailyLimit, questionPool().length)}問</strong></p>
+      <p>問題数：<strong>${session?.ids.length ?? Math.min(questionLimit, questionPool().length)}問</strong></p>
     </div>
-    ${action ? button('resume', action) : button('start', '今日のクエストをはじめる')}`;
+    ${action ? button('resume', action) : button('start', 'クエストをはじめる')}
+    ${session?.phase === 'complete' ? '<button type="button" class="btn kanji-secondary" data-action="next">次の問題に挑戦する</button>' : ''}`;
 }
 
 function rowHtml(session, id, view, rowIndex) {
@@ -216,19 +211,24 @@ function batchHtml(session) {
 function resultsHtml(session) {
   const marks = Object.values(session.normalMarks);
   const count = mark => marks.filter(value => value === mark).length;
+  const newlyMastered = session.newlyMasteredCount;
+  const allies = newlyMastered ?? masteredCount();
   return `<section class="kanji-card kanji-summary" aria-labelledby="result-title">
-    <h2 class="kanji-title" id="result-title">${session.reachedGoal ? '🎉 100％クリア！' : '今日の学習は完了！'}</h2>
+    <img src="../../../vocab1300/images/hanamaru.png" width="96" height="96" alt="">
+    <h2 class="kanji-title" id="result-title">${session.reachedGoal ? '🎉 100％クリア！' : '学習完了！'}</h2>
+    ${allies > 0 ? `<p><strong>⭐ ${newlyMastered == null ? 'これまでに ' : ''}${allies}問が なかまになった！</strong></p>` : ''}
     <p>○ ${count('circle')}問　△ ${count('triangle')}問　× ${count('cross')}問</p>
   </section>
   ${progressHtml()}
-  <details class="kanji-card kanji-details">
-    <summary>今日の問題と正しい答えを見る</summary>
+  <details class="kanji-details">
+    <summary class="btn btn-start">今回の問題と正しい答えを見る</summary>
     <ol class="kanji-list">${session.ids.map((id, index) => rowHtml(session, id, 'review', index)).join('')}</ol>
-  </details>`;
+  </details>
+  <button type="button" class="btn kanji-secondary" data-action="next">次の問題に挑戦する</button>`;
 }
 
 function render() {
-  const session = activeSession();
+  const session = state.session;
   const onHome = screen === 'home' || !session;
   app.innerHTML = `<div class="screen kanji-screen">
     <nav class="kanji-nav" aria-label="クエストの移動と印刷">
@@ -255,10 +255,10 @@ app.addEventListener('click', event => {
   }
 
   const { action, id, mark } = target.dataset;
-  const session = activeSession();
+  const session = state.session;
   const batch = session?.batch;
   const keepFocus = action === 'mark' || action === 'unsure';
-  if (action === 'start' && !session) {
+  if ((action === 'start' && !session) || (action === 'next' && session?.phase === 'complete')) {
     startSession();
     screen = 'session';
   } else if (action === 'resume' && session) {

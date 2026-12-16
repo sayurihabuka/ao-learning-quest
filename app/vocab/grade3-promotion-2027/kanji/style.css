@@ -83,5 +83,9 @@
 .kanji-result--circle { color: var(--color-correct); }
 .kanji-result--triangle { color: #9c4300; }
 .kanji-result--cross { color: var(--color-wrong); }
-.kanji-details summary { cursor: pointer; color: var(--color-primary-dark); font-weight: bold; }
+.kanji-details > summary {
+  color: #fff;
+  list-style: none;
+}
+.kanji-details > summary::-webkit-details-marker { display: none; }
 .kanji-progress { display: block; width: 100%; margin: .5rem 0; accent-color: var(--color-primary); }
