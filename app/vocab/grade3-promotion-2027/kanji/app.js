@@ -2,11 +2,13 @@
 
 const app = document.getElementById('app');
 const title = app.dataset.title;
-const questions = window.grade3KanjiQuestions;
+const puzzle = window.grade3PuzzleCourse;
+const questions = puzzle?.questions ?? window.grade3KanjiQuestions;
 const questionMap = new Map(questions?.map(question => [question.id, question]));
 const sync = createKanjiSync(app.dataset.course);
-const storageKey = `ao_grade3_2027_kanji_${app.dataset.course}${sync.testId ? `_test_${sync.testId}` : ''}_v1`;
-const questionLimit = sync.testId ? 5 : 40;
+const courseKey = puzzle ? 'puzzle' : `kanji_${app.dataset.course}`;
+const storageKey = `ao_grade3_2027_${courseKey}${sync.testId ? `_test_${sync.testId}` : ''}_v1`;
+const questionLimit = puzzle ? 38 : sync.testId ? 5 : 40;
 const markLabels = { circle: '○', triangle: '△', cross: '×' };
 let state;
 let screen = 'home';
@@ -47,11 +49,14 @@ function newBatch(ids, retry = 0) {
 }
 
 function startSession() {
-  const ids = shuffle(questionPool()).slice(0, questionLimit).map(question => question.id);
+  const round = puzzle?.nextRound(state.progress);
+  const selected = round?.questions ?? shuffle(questionPool()).slice(0, questionLimit);
+  const ids = selected.map(question => question.id);
   state.session = {
     activeOn: studyDate(), phase: 'writing', ids, normalMarks: {}, retries: {},
     batch: newBatch(ids), reachedGoal: false,
   };
+  if (puzzle) state.session.label = round ? `第${round.number}回` : '復習問題';
 }
 
 function markBatch(session) {
@@ -134,9 +139,11 @@ function homeHtml(session) {
     'retry-review': '解き直し前の答えを見る',
     complete: '結果をもう一度見る',
   }[session?.phase];
+  const round = puzzle && !session ? puzzle.nextRound(state.progress) : null;
   return `${progressHtml()}
     <div class="kanji-card kanji-summary">
-      <p>問題数：<strong>${session?.ids.length ?? Math.min(questionLimit, questionPool().length)}問</strong></p>
+      ${session?.label ? `<p><strong>${escapeHtml(session.label)}</strong></p>` : round ? `<p><strong>第${round.number}回</strong></p>` : ''}
+      <p>問題数：<strong>${session?.ids.length ?? round?.questions.length ?? Math.min(questionLimit, questionPool().length)}問</strong></p>
     </div>
     ${action ? button('resume', action) : button('start', 'クエストをはじめる')}
     ${session?.phase === 'complete' ? '<button type="button" class="btn kanji-secondary" data-action="next">次の問題に挑戦する</button>' : ''}`;
@@ -166,6 +173,7 @@ function rowHtml(session, id, view, rowIndex) {
     const retry = session.retries[id];
     actions = `<p class="kanji-result kanji-result--${original}">通常：${markLabels[original]}${retry ? `　解き直し${retry.retry}周目：${markLabels[retry.mark]}` : ''}</p>`;
   }
+  if (puzzle) return puzzle.rowHtml(question, number, view, actions);
   return `<li class="kanji-row" data-color-group="${Math.floor(rowIndex / 5)}" value="${number}">
     <div class="kanji-question">
       <span class="kanji-number">${number}.</span>
@@ -178,7 +186,7 @@ function rowHtml(session, id, view, rowIndex) {
 function batchHtml(session) {
   const { batch, phase } = session;
   const reviewing = phase === 'ready' && screen === 'questions';
-  const label = batch.retry ? `解き直し ${batch.retry}周目` : '通常問題';
+  const label = batch.retry ? `解き直し ${batch.retry}周目` : escapeHtml(session.label ?? '通常問題');
   if (phase === 'retry-review') {
     return `<section aria-labelledby="retry-review-title">
       <h2 class="kanji-title" id="retry-review-title">正しい答えを確認しよう</h2>
@@ -200,9 +208,12 @@ function batchHtml(session) {
   const view = grading ? 'grading' : 'writing';
   const marked = batch.ids.filter(id => batch.marks[id]).length;
   const allMarked = marked === batch.ids.length;
+  const instruction = grading
+    ? puzzle?.gradingInstruction ?? '紙の答えと比べて、すべての太字・下線の部分が合っていたら○を付けてください。'
+    : puzzle?.writingInstruction ?? '太字・下線の部分を漢字にして、紙に番号と答えを書こう。';
   return `<section aria-labelledby="batch-title">
     <h2 class="kanji-title" id="batch-title">${grading ? `採点する · ${label}` : label}</h2>
-    <p>${grading ? '紙の答えと比べて、すべての太字・下線の部分が合っていたら○を付けてください。' : '太字・下線の部分を漢字にして、紙に番号と答えを書こう。'}</p>
+    <p>${instruction}</p>
     <ol class="kanji-list">${batch.ids.map((id, index) => rowHtml(session, id, view, index)).join('')}</ol>
     ${grading ? `<p class="kanji-note" aria-live="polite">${marked} / ${batch.ids.length}問 採点済み</p>${button('confirm', '採点を確定する', !allMarked)}` : button('ready', reviewing ? '採点待ちに戻る' : '書き終わった')}
   </section>`;
@@ -214,8 +225,9 @@ function resultsHtml(session) {
   const newlyMastered = session.newlyMasteredCount;
   const allies = newlyMastered ?? masteredCount();
   return `<section class="kanji-card kanji-summary" aria-labelledby="result-title">
-    <img src="../../../vocab1300/images/hanamaru.png" width="96" height="96" alt="">
+    <img src="${puzzle ? '../..' : '../../..'}/vocab1300/images/hanamaru.png" width="96" height="96" alt="">
     <h2 class="kanji-title" id="result-title">${session.reachedGoal ? '🎉 100％クリア！' : '学習完了！'}</h2>
+    ${puzzle ? `<p>${escapeHtml(session.label)}の得点：<strong>${count('circle') + count('triangle')} / ${session.ids.length}点</strong></p>` : ''}
     ${allies > 0 ? `<p><strong>⭐ ${newlyMastered == null ? 'これまでに ' : ''}${allies}問が なかまになった！</strong></p>` : ''}
     <p>○ ${count('circle')}問　△ ${count('triangle')}問　× ${count('cross')}問</p>
   </section>
@@ -230,6 +242,11 @@ function resultsHtml(session) {
 function render() {
   const session = state.session;
   const onHome = screen === 'home' || !session;
+  const content = onHome ? homeHtml(session) : session.phase === 'complete' ? resultsHtml(session) : batchHtml(session);
+  if (puzzle) {
+    app.innerHTML = puzzle.frameHtml(content);
+    return;
+  }
   app.innerHTML = `<div class="screen kanji-screen">
     <nav class="kanji-nav" aria-label="クエストの移動と印刷">
       <a class="kanji-back" href="../../index.html">小3進級クエストにもどる</a>
@@ -238,7 +255,7 @@ function render() {
     <header class="kanji-header">
       <h1 class="kanji-heading"><img src="../../../vocab1300/images/slime.png" alt="">${escapeHtml(title)}<img src="../../../vocab1300/images/slime-orange.png" alt=""></h1>
     </header>
-    ${onHome ? homeHtml(session) : session.phase === 'complete' ? resultsHtml(session) : batchHtml(session)}
+    ${content}
   </div>`;
 }
 

@@ -1,21 +1,23 @@
 'use strict';
 
-/** 語句と同じ条件付き書き込み方式を漢字のコース別スナップショットに使う。 */
+/** 条件付き書き込みで漢字・パズルのコース別スナップショットを保存する。 */
 function createKanjiSync(course) {
   const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const requestedId = new URLSearchParams(location.search).get('firebase-test');
   const testId = localHost && /^cx-[a-z0-9-]{3,60}$/.test(requestedId ?? '') ? requestedId : null;
-  const productionPage = `/ao-learning-quest/vocab/grade3-promotion-2027/kanji/${course}/`;
+  const coursePath = course === 'puzzle' ? 'puzzle' : `kanji/${course}`;
+  const productionPage = `/ao-learning-quest/vocab/grade3-promotion-2027/${coursePath}/`;
   const production = location.origin === 'https://sayurihabuka.github.io' &&
     (location.pathname === productionPage || location.pathname === `${productionPage}index.html`);
-  const supported = ['basic', 'challenge'].includes(course);
+  const supported = ['basic', 'challenge', 'puzzle'].includes(course);
 
   if (!supported || (!testId && !production)) {
     return { testId: null, load: () => null, save() {} };
   }
 
   const db = 'https://hahuka-tools-default-rtdb.firebaseio.com/ao-learning-quest/grade3-promotion-2027';
-  const path = testId ? `kanji_test_local/${course}/${testId}` : `kanji/${course}`;
+  const testPath = course === 'puzzle' ? `puzzle_test_local/${testId}` : `kanji_test_local/${course}/${testId}`;
+  const path = testId ? testPath : coursePath;
   const url = `${db}/${path}.json`;
   const status = document.getElementById('kanji-sync-status');
 

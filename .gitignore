@@ -6,6 +6,7 @@
 # 教材スキャン・元資料（著作物 — 絶対にpushしない）
 scans/
 *.pdf
+!/app/vocab/grade3-promotion-2027/puzzle/answer-sheet.pdf
 
 # 一時ファイル
 tmp/

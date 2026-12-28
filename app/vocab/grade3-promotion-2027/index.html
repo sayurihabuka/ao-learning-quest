@@ -12,6 +12,7 @@
       --color-primary-light: #e3f2fd;
       --color-kanji: #34b6d3;
       --color-goku: #ffb100;
+      --color-puzzle: #27755f;
       --color-bg: #f0f4f8;
       --color-text: #1a1a2e;
       --color-text-secondary: #546e7a;
@@ -90,10 +91,12 @@
     .course + .course { margin-top: .625rem; }
     a.course { display: block; text-decoration: none; }
     .course--goku { background: var(--color-goku); }
+    .course--puzzle { background: var(--color-puzzle); }
     a.course:focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: 3px; }
     .course h3, .course p { margin: 0; }
-    .course h3 { font-size: 1.125rem; line-height: 1.5; }
-    .course p { margin-top: .2rem; font-size: .875rem; line-height: 1.5; }
+    .course-name, .course-count { display: block; }
+    .course h3, .course-name { font-size: 1.125rem; line-height: 1.5; }
+    .course p, .course-count { margin-top: .2rem; font-size: .875rem; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -127,6 +130,14 @@
       <a class="course course--goku" href="goku/index.html">
         <h3>語句</h3>
         <p>246問</p>
+      </a>
+    </section>
+
+    <section class="subject" aria-labelledby="puzzle-title">
+      <h2 class="subject-title" id="puzzle-title">パズル</h2>
+      <a class="course course--puzzle" href="puzzle/">
+        <strong class="course-name">ことば・漢字パズル</strong>
+        <span class="course-count">全8回・各38問</span>
       </a>
     </section>
 
