@@ -20,6 +20,7 @@ const KEY_PROGRESS = `${storagePrefix}_progress_v1`;
 const KEY_GOAL_SHOWN = `${storagePrefix}_goal_shown_v1`;
 const LEGACY_QUESTION_COUNT = 222;
 const QUESTION_COUNT = 246;
+const MATERIAL_PICKER_ENABLED = false;
 
 let syncETag = null;
 let syncWrites = Promise.resolve();
@@ -646,7 +647,8 @@ function renderHome(app) {
 
   // 既にセッションがあれば実数を、無ければ「今はじめた場合」のプレビュー数を表示する
   const todayQuestionCount = hasToday ? session.questionIds.length : getTodayQuestionCount();
-  const materialNos = [...new Set(eligibleQuestions.map(q => q.id.split('-')[0]))];
+  const showMaterialPicker = MATERIAL_PICKER_ENABLED && !hasToday;
+  const materialNos = showMaterialPicker ? [...new Set(eligibleQuestions.map(q => q.id.split('-')[0]))] : [];
 
   let actionHtml;
   if (isDone) {
@@ -671,13 +673,13 @@ function renderHome(app) {
       </div>
       <div class="home-body">
         <div class="home-info">
-          ${hasToday ? '' : `<div class="material-picker">
+          ${showMaterialPicker ? `<div class="material-picker">
             <label for="material-no">教材No.</label>
             <select id="material-no" onchange="updateQuestionCount(this.value)">
               <option value="">おまかせ</option>
               ${materialNos.map(no => `<option value="${no}">No.${no}</option>`).join('')}
             </select>
-          </div>`}
+          </div>` : ''}
           今日の問題数：<strong id="today-question-count" aria-live="polite">${todayQuestionCount}問</strong>
         </div>
         ${overallProgressHtml()}
