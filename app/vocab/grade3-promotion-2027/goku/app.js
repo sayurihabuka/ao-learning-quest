@@ -18,6 +18,8 @@ const storagePrefix = testId ? `ao_grade3_2027_goku_test_${testId}` : 'ao_grade3
 const KEY_SESSION = `${storagePrefix}_session_v1`;
 const KEY_PROGRESS = `${storagePrefix}_progress_v1`;
 const KEY_GOAL_SHOWN = `${storagePrefix}_goal_shown_v1`;
+const LEGACY_QUESTION_COUNT = 222;
+const QUESTION_COUNT = 246;
 
 let syncETag = null;
 let syncWrites = Promise.resolve();
@@ -32,7 +34,8 @@ function showSyncStatus(message) {
 function queueSync() {
   if (!syncETag) return;
   // Realtime Database が空の配列やオブジェクトを省略しないよう、スナップショットを文字列で保持する。
-  const snapshot = JSON.stringify({ progress, session, goalShown: hasGoalBeenShown() });
+  const goalShownCount = getGoalShownCount();
+  const snapshot = JSON.stringify({ progress, session, goalShown: goalShownCount > 0, goalShownCount });
   const body = JSON.stringify(snapshot);
   showSyncStatus('保存中…');
   syncWrites = syncWrites.then(async () => {
@@ -73,14 +76,14 @@ async function readSync() {
     if (!etag) throw new Error('更新確認ができませんでした。');
     localStorage.setItem(KEY_PROGRESS, JSON.stringify(remote?.progress ?? {}));
     localStorage.setItem(KEY_SESSION, JSON.stringify(remote?.session ?? null));
-    localStorage.setItem(KEY_GOAL_SHOWN, String(remote?.goalShown === true));
+    const goalShownCount = remote?.goalShownCount ?? (remote?.goalShown === true ? LEGACY_QUESTION_COUNT : 0);
+    localStorage.setItem(KEY_GOAL_SHOWN, String(goalShownCount));
     syncETag = etag;
     showSyncStatus('同期済み');
   } catch (error) {
     showSyncStatus(error.message);
   }
 }
-const QUESTION_COUNT = 222;
 
 // ============================================================
 // アプリ状態
@@ -231,12 +234,13 @@ function saveSession() {
  * 一番早い段階の問題だけをまとめて出す（前の段階を出し切るまで次の段階には手をつけない）。
  */
 /** 今日出題する対象となる問題の集合を返す（未完了のうち一番早い段階だけ） */
-function getCurrentTier() {
-  const notUnderstood = eligibleQuestions.filter(q => !progress[q.id]?.understood);
+function getCurrentTier(materialNo = '') {
+  const pool = materialNo ? eligibleQuestions.filter(q => q.id.startsWith(`${materialNo}-`)) : eligibleQuestions;
+  const notUnderstood = pool.filter(q => !progress[q.id]?.understood);
 
   if (notUnderstood.length === 0) {
     // 全問「なかまになった」後のフォールバック: 全問が対象
-    return eligibleQuestions;
+    return pool;
   }
 
   const roundOf = q => progress[q.id]?.roundsFailed ?? 0;
@@ -250,12 +254,12 @@ function getCurrentTier() {
 }
 
 /** 今日実際に選ばれる問題数（ホーム画面表示用。セッション作成前のプレビュー） */
-function getTodayQuestionCount() {
-  return Math.min(TOTAL_NORMAL, getCurrentTier().length);
+function getTodayQuestionCount(materialNo = '') {
+  return Math.min(TOTAL_NORMAL, getCurrentTier(materialNo).length);
 }
 
-function selectDailyQuestions() {
-  return shuffleArray(getCurrentTier()).slice(0, TOTAL_NORMAL);
+function selectDailyQuestions(materialNo) {
+  return shuffleArray(getCurrentTier(materialNo)).slice(0, TOTAL_NORMAL);
 }
 
 // ============================================================
@@ -284,12 +288,9 @@ function countStudyDays() {
   return dates.size;
 }
 
-function hasGoalBeenShown() {
-  return localStorage.getItem(KEY_GOAL_SHOWN) === 'true';
-}
-
-function markGoalShown() {
-  localStorage.setItem(KEY_GOAL_SHOWN, 'true');
+function getGoalShownCount() {
+  const stored = localStorage.getItem(KEY_GOAL_SHOWN);
+  return stored === 'true' ? LEGACY_QUESTION_COUNT : Number(stored) || 0;
 }
 
 /**
@@ -297,8 +298,9 @@ function markGoalShown() {
  * 初めて目標（masteryGoal）に到達した回だけ 'goal_achieved' を返す。
  */
 function resolveFinalPhase(defaultPhase) {
-  if (!hasGoalBeenShown() && countMasteredQuestions() >= masteryGoal) {
-    markGoalShown();
+  if (getGoalShownCount() < masteryGoal && countMasteredQuestions() >= masteryGoal) {
+    localStorage.setItem(KEY_GOAL_SHOWN, String(masteryGoal));
+    session.goalQuestionCount = masteryGoal;
     session.showCelebration = true;
     return 'goal_achieved';
   }
@@ -328,9 +330,9 @@ function overallProgressHtml() {
 }
 
 /** 当日の新規セッションを生成する */
-function createNewSession() {
+function createNewSession(materialNo) {
   const today    = getStudyDate();
-  const selected = selectDailyQuestions();
+  const selected = selectDailyQuestions(materialNo);
   const ids      = selected.map(q => q.id);
 
   // 選択肢シャッフルを一度だけ行い保存（リロードで変わらない）
@@ -472,9 +474,14 @@ function rubyHtml(text) {
 
 function explanationHtml(q) {
   return `<div class="result-explanation">
-    <p><strong>語句の意味</strong><br>${rubyHtml(q.meaning)}</p>
+    ${q.meaning ? `<p><strong>語句の意味</strong><br>${rubyHtml(q.meaning)}</p>` : ''}
     <p><strong>学習者向け解説</strong><br>${rubyHtml(q.explanation)}</p>
   </div>`;
+}
+
+function questionTextHtml(q, answered = false) {
+  const label = q.category || (answered ? '問題' : '');
+  return `<div class="question-text${q.format === 'B' ? ' question-text--usage' : ''}">${label ? `<span class="context-label">${esc(label)}</span>` : ''}${rubyHtml(q.question)}</div>`;
 }
 
 // 確定データのB形式に出てくる活用形。問題本文はそのまま保持する。
@@ -506,6 +513,10 @@ const choiceWordForms = {
   '額を集める': ['額を集めて', '額を集め'],
   '胸を借りる': ['胸を借りて'],
   '肝に銘じる': ['肝に銘じた', '肝に銘じて'],
+  '腹にすえかねる': ['腹にすえかねて'],
+  'すねをかじる': ['すねをかじって'],
+  '図に乗る': ['図に乗って'],
+  '白羽の矢が立つ': ['白羽の矢が立った'],
 };
 
 function choiceTextHtml(q, text) {
@@ -591,7 +602,7 @@ function allAnswersHtml() {
     const sd = session.shuffledData[id];
     const label = ['ア', 'イ', 'ウ'][sd.answerIndex];
     return `<li class="review-item">
-      <div class="question-text${q.format === 'B' ? ' question-text--usage' : ''}">${rubyHtml(q.question)}</div>
+      ${questionTextHtml(q)}
       <div class="review-answer">正しい答え：<strong>${label}　${rubyHtml(sd.choices[sd.answerIndex])}</strong></div>
       ${explanationHtml(q)}
     </li>`;
@@ -635,6 +646,7 @@ function renderHome(app) {
 
   // 既にセッションがあれば実数を、無ければ「今はじめた場合」のプレビュー数を表示する
   const todayQuestionCount = hasToday ? session.questionIds.length : getTodayQuestionCount();
+  const materialNos = [...new Set(eligibleQuestions.map(q => q.id.split('-')[0]))];
 
   let actionHtml;
   if (isDone) {
@@ -658,7 +670,16 @@ function renderHome(app) {
         <div class="home-subtitle">語句</div>
       </div>
       <div class="home-body">
-        <div class="home-info">今日の問題数：<strong>${todayQuestionCount}問</strong></div>
+        <div class="home-info">
+          ${hasToday ? '' : `<div class="material-picker">
+            <label for="material-no">教材No.</label>
+            <select id="material-no" onchange="updateQuestionCount(this.value)">
+              <option value="">おまかせ</option>
+              ${materialNos.map(no => `<option value="${no}">No.${no}</option>`).join('')}
+            </select>
+          </div>`}
+          今日の問題数：<strong id="today-question-count" aria-live="polite">${todayQuestionCount}問</strong>
+        </div>
         ${overallProgressHtml()}
         ${actionHtml}
       </div>
@@ -686,7 +707,7 @@ function renderNormal(app) {
     app.innerHTML = `
       <div class="screen screen-question">
         ${questionHeaderHtml(normalIndex + 1, questionIds.length, '通常問題')}
-        <div class="question-text${q.format === 'B' ? ' question-text--usage' : ''}"><span class="context-label">問題</span>${rubyHtml(q.question)}</div>
+        ${questionTextHtml(q, true)}
         <div class="choices">${buttons}</div>
         ${resultBlockHtml(isCorrect, sd.choices[sd.answerIndex], q)}
         <div class="answer-actions">
@@ -702,7 +723,7 @@ function renderNormal(app) {
   app.innerHTML = `
     <div class="screen screen-question">
       ${questionHeaderHtml(normalIndex + 1, questionIds.length, '通常問題')}
-      <div class="question-text${q.format === 'B' ? ' question-text--usage' : ''}">${rubyHtml(q.question)}</div>
+      ${questionTextHtml(q)}
       <div class="choices">${buttons}</div>
     </div>`;
 }
@@ -761,7 +782,7 @@ function renderRetry(app, round) {
     app.innerHTML = `
       <div class="screen screen-question">
         ${questionHeaderHtml(index + 1, queue.length, phaseLabel)}
-        <div class="question-text${q.format === 'B' ? ' question-text--usage' : ''}"><span class="context-label">問題</span>${rubyHtml(q.question)}</div>
+        ${questionTextHtml(q, true)}
         <div class="choices">${buttons}</div>
         ${resultBlockHtml(isCorrect, sd.choices[sd.answerIndex], q)}
         <div class="answer-actions">
@@ -775,7 +796,7 @@ function renderRetry(app, round) {
   app.innerHTML = `
     <div class="screen screen-question">
       ${questionHeaderHtml(index + 1, queue.length, phaseLabel)}
-      <div class="question-text${q.format === 'B' ? ' question-text--usage' : ''}">${rubyHtml(q.question)}</div>
+      ${questionTextHtml(q)}
       <div class="choices">${buttons}</div>
     </div>`;
 }
@@ -852,6 +873,7 @@ function renderReview(app) {
 
 // ---- コンプリート画面（目標100%を初めて達成した日だけ表示） ----
 function renderGoalAchieved(app) {
+  const goalQuestionCount = session.goalQuestionCount ?? LEGACY_QUESTION_COUNT;
   const masteredCount = countMasteredQuestions();
   const studyDays      = countStudyDays();
   const totalCorrect   = Object.values(progress).reduce((s, p) => s + (p.correctCount || 0), 0);
@@ -870,7 +892,7 @@ function renderGoalAchieved(app) {
       </div>
       <div class="goal-achieved-title">🎉🌟 コンプリート！！ 🌟🎉</div>
       <div class="goal-achieved-message">
-        語句を全222問<br>なかまにしたよ！<br>本当によくがんばりました！
+        語句を全${goalQuestionCount}問<br>なかまにしたよ！<br>本当によくがんばりました！
       </div>
       <div class="goal-achieved-stats">
         <div>学習した日数：<strong>${studyDays}日</strong></div>
@@ -900,10 +922,15 @@ function renderError(app, title, body, detail) {
 // ユーザー操作ハンドラ（HTML の onclick から呼ばれる）
 // ============================================================
 
+function updateQuestionCount(materialNo) {
+  document.getElementById('today-question-count').textContent = `${getTodayQuestionCount(materialNo)}問`;
+}
+
 function startSession() {
   const today = getStudyDate();
   if (!session || session.studyDate !== today) {
-    session = createNewSession();
+    const materialNo = document.getElementById('material-no')?.value;
+    session = createNewSession(materialNo);
     saveSession();
   }
   render();

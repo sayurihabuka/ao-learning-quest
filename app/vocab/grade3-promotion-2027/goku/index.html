@@ -10,6 +10,8 @@
     #sync-status { text-align: center; font-size: .875rem; padding: .5rem; }
     .course-back { align-self: start; color: var(--color-primary-dark); margin-bottom: 1rem; }
     .screen-home .home-title { font-size: clamp(1.25rem, 6vw, 2rem); justify-content: center; }
+    .material-picker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin-bottom: .5rem; }
+    .material-picker select { min-height: 44px; padding: .3rem .75rem; border: 1px solid var(--color-primary); border-radius: .5rem; background: var(--color-card); color: var(--color-text); font: inherit; }
     .question-text--usage {
       background: #fff3d6;
       border-left-color: #ffb100;
@@ -19,8 +21,8 @@
     .answer-list summary { cursor: pointer; color: var(--color-primary-dark); font-weight: bold; }
     .answer-list ol { padding-left: 1.5rem; margin-top: .75rem; }
   </style>
-  <script defer src="questions.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="questions.js?v=246"></script>
+  <script defer src="app.js?v=246"></script>
 </head>
 <body>
   <p id="sync-status" role="status" hidden></p>
